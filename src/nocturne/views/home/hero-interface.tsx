@@ -12,7 +12,7 @@ import { HeroFrame } from "./hero-frame";
 const HeroFoot = () => (
   <div lang="en" className="absolute inset-x-hud-pad bottom-hud-foot flex flex-col items-stretch gap-hud-stack text-center md:items-start md:text-left landscape:flex-row landscape:items-end landscape:justify-between lg:flex-row lg:items-end lg:justify-between">
     <p className="mx-auto max-w-lead font-ui md:mx-0 text-lead text-hud/70 antialiased">
-      <span className="block text-hud">Draft five Hyperliquid traders.</span>
+      <span className="block text-hud">Draft five traders on Robinhood Chain.</span>
       Name a captain. Play for a week.
     </p>
     <HudButton label="How to play" id="league" className="mx-hero-cta-in md:mx-0 landscape:mx-0" />

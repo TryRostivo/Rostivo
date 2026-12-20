@@ -34,7 +34,7 @@ export function Weekly({ running, upcoming = false }: { running: boolean; upcomi
     ['Pool freeze', 'Thu · 00:00', 0, 0.5, 'Eligibility and prices use the last 28 days.'],
     ['Open draft', 'Thu · 12:00', 0.5, 4, 'Choose five traders for up to 100 credits.'],
     ['Scoring', 'Mon · 00:00', 4, 11, 'Seven days of provisional league scores.'],
-    ['Challenges', 'Mon · by 06:00', 11.25, 12.25, 'A 24-hour window starts when scores post.'],
+    ['Challenges', 'Mon · by 06:00', 11.25, 12.25, 'An 18-hour challenge window starts when scores post.'],
     ['Settlement', 'After finality', 12.25, 13, 'Rankings and claims follow the final root.'],
   ];
   const phase = timing(tick * 0.15);
@@ -207,7 +207,7 @@ function Engine({ running }: { running: boolean }) {
     <>
       <div className="engine-label line">
         <div>
-          <span className="eyebrow">Hyperliquid · W{week().number}</span>
+          <span className="eyebrow">Lighter · Robinhood Chain · W{week().number}</span>
           <h3>Score engine</h3>
         </div>
         <div className="toolgroup">
@@ -510,7 +510,7 @@ export function ProofPanel({ id, run }: { id: number; run: boolean }) {
             Leaves
           </button>
         </div>
-        <h3>Elysium</h3>
+        <h3>Robinhood Chain</h3>
       </div>
       <div className="network">
         <MoleculeView row="week" w={248} h={176} on={run} hideH={trim} />

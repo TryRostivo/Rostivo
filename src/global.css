@@ -659,12 +659,23 @@ input[type='range'] {
   background: #031217;
 }
 .film .modalin {
-  padding: 0;
+  padding: clamp(24px, 5vw, 64px);
 }
-.film video {
-  width: 100%;
-  max-height: 88dvh;
-  aspect-ratio: 16/9;
+.film-summary {
+  display: grid;
+  gap: 18px;
+  max-width: 740px;
+  margin: auto;
+  color: #e8e8df;
+  font-size: clamp(18px, 3vw, 30px);
+  line-height: 1.45;
+}
+.film-summary p {
+  margin: 0;
+}
+.film-summary small {
+  color: #9badae;
+  font-size: 13px;
 }
 .loading {
   display: grid;

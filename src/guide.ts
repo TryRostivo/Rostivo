@@ -1,13 +1,13 @@
 export const pipeline = [
   [
     'Wallet',
-    'Hyperliquid fills, funding and hourly position marks feed the score. Linked subaccounts count together.',
+    'Lighter’s public perp venue on Robinhood Chain supplies fills, funding and hourly position marks for the score. Linked accounts count together.',
   ],
   [
     'Scorer',
     'Daily returns and consistency earn points. Drawdown and liquidations cost points. A captain’s score counts 1.5×.',
   ],
-  ['Root', 'Elysium’s proposed rules require three of five signatures and a 24-hour challenge period.'],
+  ['Root', 'Rostivo proposes three of five attestations for each score root on Robinhood Chain, followed by an 18-hour challenge window.'],
 ];
 export const formats = [
   [
@@ -54,7 +54,7 @@ export const topics = [
     items: [
       [
         'Which traders qualify?',
-        'The weekly pool targets up to 250 public Hyperliquid traders. Eligible standard accounts need 90 days of history, at least 12 active days and 40 to 6,000 fills over 28 days. At least half their perpetual volume must be in eligible markets. They need $10,000 in equity at the freeze and a monthly low of at least $5,000. Subaccounts count together. The pool excludes opted-out or banned addresses, vaults, agents and market makers.',
+        'The weekly pool targets 150 trader accounts, with 100 as the minimum to launch. Eligible accounts need at least $5,000 in equity, 60 days of history and 12 active days in the trailing 28 days. Linked accounts are clustered together. Opted-out accounts, pooled or system accounts and market makers are excluded.',
       ],
       [
         'How are prices and badges set?',
@@ -62,7 +62,7 @@ export const topics = [
       ],
       [
         'How does a trader earn points?',
-        'Each percentage point of daily return on eligible Hyperliquid crypto perpetuals is worth 10 points, capped at ±100 per day. The calculation includes fees, funding and changes in open positions. The starting capital base is at least $10,000. Deposits count against gains that day and losses from the next day. Withdrawals never lower the base.',
+        'Each percentage point of daily return on eligible liquid perp markets on Lighter is worth 10 points, capped at ±100 per day. Crypto, single-stock, ETF, commodity and pre-IPO perps can qualify. The starting capital base is at least $5,000. Deposits count against gains that day and losses from the next day. Withdrawals never lower the base.',
       ],
       [
         'How does the consistency bonus work?',
@@ -90,12 +90,12 @@ export const topics = [
         'It rebuilds a path from a trader’s score to the local Merkle root. A match confirms that the score is in this data set. It does not authenticate an external feed or prove that network attesters signed anything. Download the receipt to inspect the leaf, proof and root.',
       ],
       [
-        'What runs on Elysium?',
-        'The league protocol assigns entries, reveals, weekly score roots, rankings and prize claims to Elysium. Hyperliquid provides the public trading data. The draft service has six hours from lock to reveal entries. Players can also reveal their original entry before scoring ends. This site submits no transactions.',
+        'What runs on Robinhood Chain?',
+        'Rostivo plans to publish weekly score roots and league state on Robinhood Chain. Lighter provides the public trading data. Scores are attested, challengeable and recomputable because the chain cannot read the venue’s positions or PnL. This product preview uses local sample data and submits no transactions.',
       ],
       [
         'When are scores final?',
-        'The proposed league schedule calls for hourly provisional scores. At least three of five attesters must sign the weekly root, due by 06:00 UTC the Monday after scoring. A 24-hour challenge window starts on posting. Ranking follows finality. The dashboard uses a local data set and does not poll those services.',
+        'The proposed league schedule calls for hourly provisional scores. At least three of five attesters must sign the weekly root, due by 06:00 UTC the Monday after scoring. An 18-hour challenge window starts on posting. Ranking follows finality. The dashboard uses a local data set and does not poll those services.',
       ],
       [
         'How does a challenge work?',

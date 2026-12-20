@@ -25,10 +25,12 @@ export function LeagueDialogs() {
   };
   if (open === 'film')
     return (
-      <Modal close={close} klass="film" title="Introducing Rostivo">
-        <video controls autoPlay playsInline src="/league.mp4">
-          <track src="/league.vtt" kind="captions" srcLang="en" label="English" />
-        </video>
+      <Modal close={close} klass="film" title="Rostivo on Robinhood Chain">
+        <div className="film-summary">
+          <p>Draft five live trader accounts from Lighter’s perp venue on Robinhood Chain.</p>
+          <p>Weekly scores use public venue data. Score roots are attested, challengeable and recomputable.</p>
+          <small>This product preview uses local sample data. Live venue data and on-chain actions are not connected.</small>
+        </div>
       </Modal>
     );
   return open === 'rules' ? <Rulebook close={close} /> : null;

@@ -65,7 +65,7 @@ export const HomeView = ({ robot = false }: { robot?: boolean }) => {
             drift={7}
             className="absolute top-0 left-1/20 w-9/10 -translate-y-1/2 md:top-3/10 md:translate-y-0 md:left-1/7 md:w-2/7"
           >
-            A week starts with 100 credits. Which five Hyperliquid traders will you draft?
+            A week starts with 100 credits. Which five traders from Lighter on Robinhood Chain will you draft?
           </StoryPlate>
           <StoryPlate
             robot={robot}
