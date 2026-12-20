@@ -1,0 +1,78 @@
+@import 'tailwindcss' source('./');
+
+@theme {
+  --font-vt: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-vtm: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html {
+  background: #031217;
+  color: #f6f4eb;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-family: var(--font-vt);
+  overflow-x: hidden;
+}
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  input {
+    font: inherit;
+    color: inherit;
+  }
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stage ---------- */
+
+.dev {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% 50%;
+}
+.screen {
+  position: relative;
+  isolation: isolate;
+}
+.stage {
+  overflow: clip;
+  background: #06161b;
+}
+.stage.settled .perspective {
+  perspective: none !important;
+}
+.stage.settled :is(.dev, .shell) {
+  transform-style: flat !important;
+}
+.stage.settled :is(.cover, .wire) {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .stage :is(.wire, .cover) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

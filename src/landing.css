@@ -1,0 +1,315 @@
+:root {
+  --font-nocturne-ui: 'Chakra Petch', sans-serif;
+  --font-nocturne-display: 'Cinzel Decorative', serif;
+  --font-nocturne-caption: 'Barlow Semi Condensed', sans-serif;
+  --font-onest: 'Onest Variable', sans-serif;
+  --gold: #eac184;
+  --white: #fff3dc;
+  --border: #eac1843b;
+}
+#root {
+  width: 100%;
+  flex: none;
+}
+body {
+  font-family: var(--font-onest);
+}
+[data-logo] {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--logo));
+  position: relative;
+}
+.rostivo-symbol {
+  width: calc(var(--logo) * 1.9);
+  height: calc(var(--logo) * 2.3);
+  background: currentColor;
+  mask: url(/Lyre.png) center/contain no-repeat;
+}
+.start-league {
+  display: block;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  margin-top: 12px;
+}
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.socials button,
+.modal .round {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: 0.25s;
+}
+.socials button:hover {
+  color: var(--white);
+  background: #123138;
+}
+.modal .round {
+  border-color: var(--border);
+}
+.modal .round:hover {
+  color: var(--gold);
+}
+.modal .gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 22px;
+  background: var(--gold);
+  color: #031217;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 40px;
+  width: fit-content;
+}
+.modal button {
+  cursor: pointer;
+}
+.modal .eyebrow {
+  font: 600 13px var(--font-nocturne-ui);
+  color: var(--gold);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  display: block;
+}
+.modal .modalin h2 {
+  font: 700 clamp(24px, 4.5vw, 38px) var(--font-nocturne-display);
+}
+dialog.manual {
+  width: min(680px, 92vw);
+}
+.manual details {
+  padding: 15px 0;
+  border-top: 1px solid var(--border);
+}
+.manual summary {
+  cursor: pointer;
+  font: 600 17px var(--font-nocturne-ui);
+}
+.manual details[open] summary,
+.manual details a {
+  color: var(--gold);
+}
+.manual details p,
+.manual .caution {
+  margin-top: 14px;
+  color: #c3d4d2;
+  line-height: 1.65;
+}
+@media (max-width: 550px) {
+  .manual .modalin {
+    padding: 42px 20px 20px;
+  }
+  .modal .close {
+    right: 8px;
+    top: 8px;
+  }
+}
+
+dialog.modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(470px, 94vw);
+  max-width: 96vw;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 25px;
+  border: 1px solid #d4c08d59;
+  background: radial-gradient(circle at 90% 0, #1b4246, #092229 60%);
+  color: var(--white);
+  padding: 0;
+  box-shadow: 0 34px 120px #0009;
+  animation: pop 0.46s cubic-bezier(0.16, 0.85, 0.28, 1.08);
+  scrollbar-width: thin;
+}
+.modal::backdrop {
+  background: #000d11b5;
+  backdrop-filter: blur(10px);
+  animation: fog 0.25s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(24px) perspective(850px) rotateX(8deg) scale(0.92);
+  }
+}
+@keyframes fog {
+  from {
+    opacity: 0;
+  }
+}
+.modalin {
+  padding: 36px 30px;
+  position: relative;
+}
+.modalin h2 {
+  font-size: 42px;
+  margin: 15px 0 12px;
+}
+.modalin > .eyebrow {
+  padding-right: 35px;
+}
+.modalin p {
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+.close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  z-index: 10;
+  background: #051b21db;
+}
+.socialmodal {
+  text-align: center;
+}
+.socialmodal .eyebrow {
+  padding: 0;
+  justify-content: center;
+}
+.socialmodal .gold {
+  margin: 24px auto 0;
+}
+.halo {
+  margin: 4px auto 30px;
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #c79a5138, transparent 68%);
+  color: var(--gold);
+}
+.halo > svg {
+  width: 42px;
+  height: 42px;
+  animation: pop 0.66s ease-out;
+}
+.halo b {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #e1bd7855;
+  border-radius: 50%;
+  animation: rot 9s linear infinite;
+}
+.halo b:nth-child(2) {
+  inset: 10px;
+  animation-duration: 5s;
+  animation-direction: reverse;
+}
+.halo b:nth-child(3) {
+  inset: -10px;
+  opacity: 0.52;
+  animation-duration: 13s;
+}
+.halo b:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  box-shadow: 0 0 12px 3px #f0c58299;
+  background: #f0c582;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+@keyframes rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.navpop nav {
+  display: grid;
+  margin: 24px 0;
+}
+.navpop nav > * {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.modal.film {
+  width: min(1060px, 96vw);
+  background: #031217;
+}
+.film .modalin {
+  padding: 0;
+}
+.film video {
+  width: 100%;
+  max-height: 88dvh;
+  aspect-ratio: 16/9;
+}
+/* Keep the fixed scene above the page background and below all of the story panels. */
+#root {
+  isolation: isolate;
+}
+body {
+  background-color: transparent;
+  height: auto;
+  min-height: 100vh;
+}
+html {
+  background-color: #031116;
+}
+@media (max-width: 389px) {
+  .text-lead {
+    font-size: 16px;
+  }
+}
+
+/* Nocturne's text view preserves navigation and team setup on machines without WebGL 2. */
+main[data-still] [data-shot='city'] {
+  height: 100lvh;
+  background:
+    linear-gradient(#021418bb, #03111677, #031116f7),
+    url(/apollo.webp) center 35% / cover;
+}
+main[data-still] > div,
+main[data-still] [data-shot='elevator'] > p:first-of-type {
+  display: none;
+}
+main[data-still] > section:not([data-shot='city'], #contact) {
+  height: auto;
+  min-height: 0;
+  padding: 1rem 0;
+  scroll-margin-top: 90px;
+}
+main[data-still] > section:not([data-shot='city'], #contact) > p.absolute {
+  position: static;
+  translate: none;
+  margin: 0 auto 1rem;
+  width: min(88%, 760px);
+}
+main[data-still] #technology,
+main[data-still] [data-shot='hall-title'] {
+  padding: 4rem 0;
+}
+main[data-still] h2:not(#contact-title) {
+  text-align: center;
+  line-height: 1.12;
+  font-size: clamp(32px, 5vw, 74px);
+  color: var(--gold);
+}
+main[data-still] #technology li {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+main[data-still] #technology h3 {
+  margin-bottom: 10px;
+  color: var(--gold);
+}
+main[data-still] #technology li p {
+  text-transform: none;
+}

@@ -1,0 +1,115 @@
+dialog.modal.manual {
+  width: min(675px, 94vw);
+  color: #f9f4e9;
+}
+.manual .rule-tabs {
+  display: flex;
+  gap: 4px;
+  border-radius: 30px;
+  background: #04171ca8;
+  padding: 4px;
+  margin: 20px 0 24px;
+  border: 1px solid #a3bcbc38;
+}
+.rule-tabs button {
+  color: var(--dim, #b8ccc9);
+  border-radius: 30px;
+  min-height: 37px;
+  flex: 1;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rule-tabs button:hover {
+  color: white;
+}
+.rule-tabs button[aria-pressed='true'] {
+  background: #d8b47826;
+  box-shadow: 0 0 0 1px #edc57e50 inset;
+  color: var(--gold);
+}
+.manual .rule-items h3 {
+  font:
+    400 25px/1.18 'EB Garamond',
+    Oranienbaum,
+    Georgia,
+    serif;
+  color: var(--gold);
+  margin: 24px 0 12px;
+}
+.manual .rule-items details {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.manual .rule-items summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  gap: 15px;
+  font: 500 16px/1.4 var(--font-vt, var(--font-onest, sans-serif));
+  list-style: none;
+  color: inherit;
+  margin: 0;
+}
+.manual summary::-webkit-details-marker {
+  display: none;
+}
+.manual .rule-items svg {
+  flex: none;
+  transition: transform 0.26s ease;
+  color: var(--gold);
+}
+.manual .rule-items [open] summary svg {
+  transform: rotate(180deg);
+}
+.manual .rule-items details[open] summary,
+.manual .rule-items summary:hover {
+  color: var(--gold);
+}
+.manual .rule-items details p {
+  margin: 0 0 17px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #c0d0cf;
+}
+.manual .rule-items a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--gold);
+  margin: 0 0 18px;
+}
+.manual .rule-items + .gold {
+  margin-top: 22px;
+}
+@media (max-width: 540px) {
+  .manual .rule-tabs {
+    gap: 0;
+  }
+  .manual .rule-tabs button {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .manual .modalin {
+    padding: 42px 18px 22px;
+  }
+  .manual .rule-items summary {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .manual .rule-items,
+  .manual .rule-items details[open] p {
+    animation: openRule 0.24s ease-out both;
+  }
+  @keyframes openRule {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}

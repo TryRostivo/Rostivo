@@ -1,0 +1,1494 @@
+/* `source("../")` limits class detection to `src/` (this file lives in src/app).
+   Without it Tailwind v4 scans the whole repo — including obsidian/ and .claude/,
+   where documented class *patterns* like duration-[var(--duration-*)] parse as
+   real candidates and emit CSS warnings. Docs are not a source of utilities. */
+@import "tailwindcss" source("../");
+
+/* `md:` is the wide layout: a screen 768px or more held sideways, or one over 1100px. An upright tablet
+   takes the phone's layout (its centred hero, wide plates and the rest), not a squeezed desktop one —
+   the same bound as the phone blocks below (max-width 1100px, portrait) and PHONE_W in nocturne.ts. */
+@custom-variant md {
+  @media (min-width: 768px) and (orientation: landscape) {
+    @slot;
+  }
+  @media (min-width: 1101px) {
+    @slot;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   TIER 1 — PRIMITIVES  (`--raw-*`)
+   Raw literal values. The only tier allowed to contain a hex/px/ms literal.
+   Never referenced in markup, never bound into @theme. Rename freely.
+   Grammar: --raw-<category>-<name>[-<shade>]
+   See obsidian/frontend/design-system.md → "Token naming convention".
+   --------------------------------------------------------------------------- */
+:root {
+  --raw-color-white: #ffffff;
+  --raw-color-neutral-100: #fff5de;
+  --raw-color-neutral-900: #171717;
+  --raw-color-neutral-950: #0a0a0a;
+  /* Nocturne: the page ground between the scenes (the scenes clear to the same value) */
+  --raw-color-ink-950: #031116;
+  /* Nocturne: the tower's yellow (the canvas's CARD_YELLOW), for small accents in the page's UI */
+  --raw-color-tower-500: #d6a45d;
+
+  --raw-radius-sm: 0.5rem;
+  --raw-radius-md: 0.75rem;
+
+  --raw-duration-fast: 150ms;
+  --raw-duration-normal: 250ms;
+  /* Nocturne: the canvas fades in once all three scenes have loaded */
+  --raw-duration-slow: 1200ms;
+
+  /* Nocturne layout: black gap between two scenes; the walk card is 3:4,
+     as tall as fits with a side gutter (large-viewport units: no iOS toolbar jump) */
+  --raw-size-shot-gap: 38lvh;
+  /* Nocturne: the gap from the walk down to the tower — a shot gap less 250 px, never under 12 lvh (on a
+     phone the walk's last plate hangs half into it) */
+  --raw-size-tower-gap: max(38lvh - 250px, 12lvh);
+  /* Nocturne: the gap above the lift block — a shot gap and 100 px more */
+  --raw-size-lift-gap: calc(38lvh + 100px);
+  /* Nocturne: the gap between the last hall scene and the services (its floor runs on down through it) */
+  --raw-size-hall-gap: calc(45lvh + 120px);
+  /* Nocturne: from the first hall scene down to the touch: its floor ends along a tiles' joint, and right under
+     it the touch's ceiling comes out of the black (TOUCH_FADE in nocturne.ts). Shorter on
+     an upright screen: there the floor's end stands higher in the picture */
+  --raw-size-hall-drop: calc(75lvh + 120px);
+  --raw-size-hall-drop-tall: 50lvh;
+  /* Nocturne: the gap from the lift down to the Core hall — the lift's picture runs on 30 lvh below its
+     block (ELEV_EXT), the hall's first scene 50 lvh above its own (STAND_UP), then 160 px of black between; the hall's title stands in it */
+  --raw-size-core-gap: calc(80lvh + 160px);
+  --raw-size-card-gutter: max(16px, 5vw);
+  /* Nocturne: the gap between the eyes panel and the last scene under it (its picture's top is
+     black too, GAZE_RISE: most of the gap seen is there) */
+  --raw-size-panel-gap: max(14lvh - 130px, 0px);
+  /* Nocturne: the gap between the burst page and the eyes' panel — a shot gap less 100 px; on it the blast's
+     echo (ECHO in nocturne.ts) */
+  --raw-size-eyes-gap: max(38lvh - 100px, 22lvh);
+  /* Nocturne: the gap under the touch — the 70 lvh its picture runs on below it (TOUCH_DOWN: its
+     dais stands whole down there), and no more (at 54 lvh it reached past the burst page's top) */
+  --raw-size-touch-gap: 70lvh;
+  /* Nocturne: the Core hall's scenes — panels on the black page; the taller the panel, the longer
+     its action is on screen (the burst the tallest) */
+  --raw-size-scene-stand: 170lvh;
+  /* the touch scrolls with the page (nothing held): he reaches up and touches the crystal — a screen and a
+     little: a taller picture widened the shot so far that the crystal sat a whole screen down, under the
+     ceiling, and only came into view late */
+  --raw-size-scene-touch: 115lvh;
+  /* the burst page: four panels of the room round a circle with him in mid-air (it loops in time) */
+  --raw-size-scene-burst: 130lvh;
+  --raw-size-scene-gaze: 140lvh;
+  /* the services block: its title, then the hall with the cards, in one framed panel */
+  --raw-size-scene-services: 250lvh;
+  /* Nocturne: the pull of the last scene up under the eyes' panel (0 on a wide screen; see below) */
+  --raw-size-gaze-pull: 0px;
+  /* the services carousel's arrows (round HUD buttons) and their gap to the middle card */
+  --raw-size-carousel-arrow: 3.25rem;
+  --raw-size-carousel-gap: 1.5rem;
+  /* its pagination on a phone or a tablet: a mark per card (width, bar height, tap height), their gap, its gap under the card */
+  --raw-size-carousel-dot: 1.75rem;
+  --raw-size-carousel-dot-h: 0.3125rem;
+  --raw-size-carousel-dot-hit: 2rem;
+  --raw-size-carousel-dot-gap: 0.5rem;
+  --raw-size-carousel-dots-under: 1rem;
+  --raw-size-carousel-dot-pad: 0.75rem;
+  /* Nocturne: the hero — a screen and a half, so its crane and closing frame have room; then a
+     fixed 200px of black down to the walk card */
+  --raw-size-hero: 150lvh;
+  /* the walk's highest roofs rise ~0.37 of its band above it (two floors at most, walk.ts): 150 px clear of the hero */
+  --raw-size-hero-gap: calc(150px + 0.37 * var(--raw-size-card-height));
+  /* Nocturne: the tower panel — taller than the screen, as the reference's stairs page */
+  --raw-size-tower: 160lvh;
+  /* Nocturne: the round "press & hold" badge by the lift hand's fingertip */
+  --raw-size-badge: clamp(5.4em, 8rem, 6.4em); /* (never too small for its words) */
+  /* The interface's own pixel: 1px up to a 1512 × 850 screen (a 14" laptop), growing with it up to a 1920 × 1080
+     one (whichever of width and height grows less) and held there beyond — the words, plates, buttons and form
+     scale between a laptop and a 1920 monitor, and stay at 1920's size on anything wider. Every interface size
+     below is a count of it. (1920 / 1512 = 1.2698) */
+  --raw-size-wide: clamp(1px, min(0.0661376vw, 0.1175779vh), 1.2698px);
+  /* (the plates' pixel grows with the width alone: they are placed in shares of the width, and on a 21:9
+     screen the height-bound one left their words one long thin line) */
+  --raw-size-wide-x: clamp(1px, 0.0661376vw, 1.2698px);
+  --raw-size-badge-text: calc(20 * var(--raw-size-wide));
+  --raw-leading-badge: 1.05;
+  /* Nocturne: the hero's title (THE / NOCTURNE / ASCENT) and the comic text plates */
+  --raw-size-hero-title: min(6.5rem, 12.5vw, 16svh); /* (svh: on a phone held sideways the lines met the words below) */
+  --raw-size-hero-kicker: min(2.25rem, 5.5vw, 6svh);
+  --raw-size-plate-text: calc(15 * var(--raw-size-wide-x)); /* (12 and 14 px read as small) */
+  --raw-size-plate-x: 2rem;
+  --raw-size-plate-y: calc(30 * var(--raw-size-wide-x)); /* (px: in rem it shrank with the window and the words sat on the panel's edges) */
+  /* the plate's HUD shape: the step in its top and bottom edges, the cut corners (top right, bottom
+     left), its thin white edge, the yellow bars (the edge thickened), the dark gap between the edge and
+     the panel, the faint echo line under its bottom left */
+  --raw-size-plate-step: calc(6 * var(--raw-size-wide-x));
+  --raw-size-plate-mark-out: calc(4 * var(--raw-size-wide-x)); /* how far the lift plate's mark reaches into the plate's padding, each way */
+  --raw-size-plate-cut: calc(14 * var(--raw-size-wide-x));
+  --raw-size-plate-cut-low: calc(22 * var(--raw-size-wide-x));
+  --raw-size-plate-edge: calc(1.5 * var(--raw-size-wide-x));
+  --raw-size-plate-bar: calc(3.5 * var(--raw-size-wide-x));
+  --raw-size-plate-gap: calc(4 * var(--raw-size-wide-x));
+  --raw-size-plate-echo: calc(7 * var(--raw-size-wide-x));
+  --raw-color-plate-panel: #f6ead4; /* paper white: the plates are white with black words */
+  --raw-color-header-shade: color-mix(in oklab, var(--raw-color-ink-950) 55%, transparent);
+  --raw-color-header-shade-light: color-mix(in oklab, var(--raw-color-plate-panel) 75%, transparent);
+  /* a clean signal yellow for the plates' bars (the tower's #d6a45d read as dirty there: it has grey in it) */
+  --raw-color-plate-bar: #efbc74;
+  /* the round hold badge in the plates' HUD style: its black gap inside the white edge, its yellow arcs' width */
+  --raw-size-badge-gap: calc(4 * var(--raw-size-wide));
+  --raw-size-badge-arc: calc(4 * var(--raw-size-wide));
+  --raw-leading-hero: 1.04;
+  --raw-leading-plate: 1.2;
+  /* Nocturne: the interface over the hero (header, stepped frame, line, button — design-ideas/hero-final).
+     Its frame's distance from the screen's edge, its content's, the header's and the foot's from the edges */
+  --raw-size-hud-inset: clamp(calc(10 * var(--raw-size-wide)), 1.4vw, calc(20 * var(--raw-size-wide)));
+  --raw-size-hud-pad: clamp(calc(26 * var(--raw-size-wide)), 4.2vw, calc(60 * var(--raw-size-wide)));
+  /* the hero's button on a phone, in from the frame's padding: its edges line up with the line about the studio */
+  --raw-size-hero-cta-in: calc(11 * var(--raw-size-wide));
+  --raw-size-hud-header: calc(var(--raw-size-hud-inset) + clamp(calc(16 * var(--raw-size-wide)), 1.8vw, calc(26 * var(--raw-size-wide))));
+  --raw-size-hud-foot: calc(var(--raw-size-hud-inset) + clamp(calc(24 * var(--raw-size-wide)), 2.8vw, calc(40 * var(--raw-size-wide))));
+  /* the fixed header past the hero: how much higher it rides, and its band's blur */
+  --raw-size-header-up: calc(20 * var(--raw-size-wide));
+  --raw-size-header-blur: calc(10 * var(--raw-size-wide));
+  --raw-size-hud-bar: calc(40 * var(--raw-size-wide));
+  --raw-size-hud-stack: calc(22 * var(--raw-size-wide));
+  --raw-size-logo: clamp(calc(15 * var(--raw-size-wide)), 3.9vw, calc(16 * var(--raw-size-wide)));
+  --raw-size-label: calc(13 * var(--raw-size-wide));
+  --raw-tracking-label: 0.1em;
+  --raw-size-lead: calc(20 * var(--raw-size-wide));
+  --raw-leading-lead: 1.3;
+  --raw-size-lead-width: calc(540 * var(--raw-size-wide));
+  --raw-size-menu: clamp(calc(26 * var(--raw-size-wide)), 8vw, calc(40 * var(--raw-size-wide)));
+  /* the "/" before each menu link, against the link's size */
+  --raw-size-menu-mark: 0.8em;
+  --raw-size-diamond: calc(7 * var(--raw-size-wide));
+  --raw-size-button: calc(52 * var(--raw-size-wide));
+  --raw-size-button-x: calc(34 * var(--raw-size-wide));
+  --raw-size-button-text: calc(15 * var(--raw-size-wide));
+  --raw-size-button-cut: calc(9 * var(--raw-size-wide));
+  --raw-size-corner: calc(8 * var(--raw-size-wide));
+  --raw-size-corner-landed: calc(13 * var(--raw-size-wide));
+  --raw-size-corner-line: calc(1.5 * var(--raw-size-wide));
+  --raw-size-corner-line-landed: calc(1 * var(--raw-size-wide));
+  --raw-size-corner-out: calc(6 * var(--raw-size-wide));
+  --raw-size-corner-shift: calc(4 * var(--raw-size-wide));
+  --raw-color-hud-line: rgb(236 235 230 / 0.1);
+  --raw-color-hud-edge: rgb(236 235 230 / 0.25);
+  --raw-color-button-face: #061b20;
+  --raw-color-menu: #031116;
+  /* Nocturne: the loading covers everything, the consent banner too */
+  --raw-z-preloader: 60;
+  /* Nocturne: the scroll mark (scroll-mark.tsx, after santionispirits'): one thin ink stroke at the right edge
+     instead of the scrollbar — its width, the width it is caught by, its length, its gap to the edge; above
+     the page, under the loading */
+  --raw-size-scroll-mark: calc(7 * var(--raw-size-wide));
+  --raw-size-scroll-mark-hit: calc(18 * var(--raw-size-wide));
+  --raw-size-scroll-mark-length: clamp(calc(64 * var(--raw-size-wide)), 14vh, calc(150 * var(--raw-size-wide)));
+  --raw-size-scroll-mark-inset: calc(8 * var(--raw-size-wide));
+  --raw-z-scroll-mark: 55;
+  --raw-z-header: 50;
+  --raw-image-hatch: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 7px);
+  /* Nocturne: the contact block (the page's last): its frames' gutter and thin white line, the fall of the
+     slant between the picture and the paper, the paper's air, its type, and the inks on the paper */
+  --raw-size-contact-min: calc(770 * var(--raw-size-wide));
+  --raw-size-contact-drop: 6vw;
+  --raw-size-contact-drop-stacked: 9vw;
+  --raw-size-contact-scene-stacked: 112vw;
+  --raw-size-contact-air: clamp(calc(52 * var(--raw-size-wide)), 7.4vh, calc(92 * var(--raw-size-wide)));
+  --raw-size-contact-air-stacked: calc(44 * var(--raw-size-wide));
+  --raw-size-contact-foot: clamp(calc(40 * var(--raw-size-wide)), 6vh, calc(72 * var(--raw-size-wide)));
+  --raw-size-contact-column: clamp(calc(56 * var(--raw-size-wide)), 8.5vw, calc(140 * var(--raw-size-wide)));
+  --raw-size-contact-column-narrow: calc(48 * var(--raw-size-wide));
+  --raw-size-contact-stack: calc(40 * var(--raw-size-wide));
+  --raw-size-contact-field: calc(40 * var(--raw-size-wide));
+  --raw-size-contact-field-narrow: calc(28 * var(--raw-size-wide));
+  --raw-size-contact-row: calc(10 * var(--raw-size-wide));
+  --raw-size-contact-title: min(9rem, 6.1vw, 11.6svh);
+  --raw-size-contact-title-narrow: min(5.5vw, 11.6svh);
+  --raw-size-contact-title-stacked: 10.6vw;
+  --raw-size-contact-sent: min(calc(36 * var(--raw-size-wide)), 8vw);
+  --raw-size-contact-link: clamp(calc(16 * var(--raw-size-wide)), 1.25vw, calc(18 * var(--raw-size-wide)));
+  --raw-size-contact-note: calc(14 * var(--raw-size-wide));
+  /* Nocturne: the footer: where the sheet's edge lies, the fall of its top as it comes in (the contact block's
+     slant, a little steeper), the sheet's air, its type, his head's width and place, the hands' shadow */
+  --raw-size-footer-min: calc(620 * var(--raw-size-wide));
+  --raw-size-footer-edge: max(41svh, calc(254 * var(--raw-size-wide)));
+  --raw-size-footer-edge-tall: 56svh;
+  --raw-size-footer-slant: 8vw;
+  --raw-size-footer-slant-stacked: 15vw;
+  --raw-size-footer-air: clamp(calc(60 * var(--raw-size-wide)), 9.4svh, calc(92 * var(--raw-size-wide)));
+  --raw-size-footer-foot: calc(18 * var(--raw-size-wide));
+  --raw-size-footer-title: clamp(2.4rem, 4.6vw, 4.6rem);
+  --raw-size-footer-title-top: calc(48 * var(--raw-size-wide));
+  --raw-size-footer-nav: clamp(calc(20 * var(--raw-size-wide)), 1.75vw, calc(28 * var(--raw-size-wide)));
+  --raw-size-footer-nav-small: calc(18 * var(--raw-size-wide));
+  --raw-size-footer-link: calc(18 * var(--raw-size-wide));
+  --raw-size-footer-legal: calc(15 * var(--raw-size-wide));
+  --raw-size-footer-gap: clamp(calc(24 * var(--raw-size-wide)), 2.6vw, calc(44 * var(--raw-size-wide)));
+  --raw-size-footer-gap-small: calc(17 * var(--raw-size-wide));
+  --raw-size-footer-word-gap: calc(20 * var(--raw-size-wide));
+  --raw-size-footer-head: clamp(calc(300 * var(--raw-size-wide)), min(40vw, 70svh), calc(620 * var(--raw-size-wide)));
+  --raw-size-footer-head-stacked: 74vw;
+  --raw-size-footer-head-at: 69%;
+  --raw-size-footer-head-at-stacked: 52%;
+  --raw-color-footer-light: #6a6861;
+  --raw-shadow-footer-hands: drop-shadow(3px 5px 0 rgb(5 5 5 / 0.16));
+  --raw-color-paper-strong: #3f3e3a;
+  --raw-color-paper-quiet: #66645d;
+  --raw-color-paper-line: #8d8b83;
+  --raw-color-paper-warn: #a3320b;
+  --raw-size-card-height: min(76lvh, calc((100vw - 2 * var(--raw-size-card-gutter)) * 4 / 3));
+}
+
+/* Nocturne on a phone or an upright tablet: the hall's gaps and scenes are shorter. Its pictures are
+   narrower there, and the desktop heights left whole screens of black, of floor and of ceiling between
+   them (the title and the lift, the stand's floor, the touch's ceiling, the eyes and the last scene, the
+   last floor and the services) */
+@media (max-width: 1100px) and (orientation: portrait) {
+  :root {
+    --raw-size-core-gap: 40lvh;
+    --raw-size-scene-stand: 130lvh;
+    --raw-size-hall-drop-tall: 6lvh;
+    --raw-size-touch-gap: 30lvh;
+    --raw-size-gaze-pull: 28lvh;
+    --raw-size-hall-gap: 40px;
+    --raw-size-scene-touch: 85lvh;
+    --raw-size-scene-gaze: 115lvh;
+    --raw-size-scene-services: 175lvh;
+    /* the services' pagination 10px further under the front card (it sat tight on its foot) */
+    --raw-size-carousel-dots-under: calc(1rem + 10px);
+  }
+}
+/* a tablet held sideways keeps the desktop layout, its small words (the header's links, the form's labels:
+   `label`, 13px) at 15px — the plates' 15px stay (a phone held sideways is under 600px high: not this) */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 768px) and (min-height: 600px) {
+  :root {
+    --raw-size-label: calc(15 * var(--raw-size-wide));
+  }
+}
+/* an upright tablet: the interface's pixel a step larger than a phone's (its words, plates and buttons
+   read small at a phone's 1px: the header's MENU 13px on a 768px screen) */
+@media (min-width: 641px) and (max-width: 1100px) and (orientation: portrait) {
+  :root {
+    --raw-size-wide: 1.3px;
+    --raw-size-wide-x: 1.3px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   TIER 2 — SEMANTIC  (role names, no namespace prefix)
+   Purpose, not appearance. Always `var(--raw-*)` — never a literal.
+   This is the themeable layer: dark mode overrides happen HERE, which is why
+   these are separate from the @theme bindings below (see the note there).
+   Grammar: --<role>[-<variant>][-<state>]
+   --------------------------------------------------------------------------- */
+:root {
+  /* Nocturne is a night site: dark in both colour schemes */
+  --background: var(--raw-color-ink-950);
+  --foreground: var(--raw-color-neutral-100);
+  --accent: var(--raw-color-tower-500);
+
+  --duration-fast: var(--raw-duration-fast);
+  --duration-normal: var(--raw-duration-normal);
+  --duration-slow: var(--raw-duration-slow);
+
+  --shot-gap: var(--raw-size-shot-gap);
+  --tower-gap: var(--raw-size-tower-gap);
+  --lift-gap: var(--raw-size-lift-gap);
+  --hall-gap: var(--raw-size-hall-gap);
+  --hall-drop: var(--raw-size-hall-drop);
+  --hall-drop-tall: var(--raw-size-hall-drop-tall);
+  --panel-gap: var(--raw-size-panel-gap);
+  --gaze-pull: var(--raw-size-gaze-pull);
+  --eyes-gap: var(--raw-size-eyes-gap);
+  --touch-gap: var(--raw-size-touch-gap);
+  --core-gap: var(--raw-size-core-gap);
+  --card-height: var(--raw-size-card-height);
+  --hero: var(--raw-size-hero);
+  --hero-gap: var(--raw-size-hero-gap);
+  --tower: var(--raw-size-tower);
+  --badge: var(--raw-size-badge);
+  --badge-text: var(--raw-size-badge-text);
+  --badge-leading: var(--raw-leading-badge);
+  --hero-title: var(--raw-size-hero-title);
+  --hero-title-leading: var(--raw-leading-hero);
+  --hero-kicker: var(--raw-size-hero-kicker);
+  --plate-text: var(--raw-size-plate-text);
+  --plate-leading: var(--raw-leading-plate);
+  --plate-x: var(--raw-size-plate-x);
+  --plate-y: var(--raw-size-plate-y);
+  /* the panel's right end starts a step lower: its middle is half a step down, its icon that much closer to the right edge */
+  --plate-drop: calc(var(--raw-size-plate-step) / 2);
+  --plate-mark-out: var(--raw-size-plate-mark-out);
+  --plate-aside: calc(var(--raw-size-plate-y) - var(--raw-size-plate-step) / 2 - var(--raw-size-plate-mark-out));
+  --plate-step: var(--raw-size-plate-step);
+  --plate-cut: var(--raw-size-plate-cut);
+  --plate-cut-low: var(--raw-size-plate-cut-low);
+  --plate-edge: var(--raw-size-plate-edge);
+  --plate-bar: var(--raw-size-plate-bar);
+  --plate-gap: var(--raw-size-plate-gap);
+  --plate-echo: var(--raw-size-plate-echo);
+  --plate-panel: var(--raw-color-plate-panel);
+  --plate-bar-color: var(--raw-color-plate-bar);
+  --badge-gap: var(--raw-size-badge-gap);
+  --badge-arc: var(--raw-size-badge-arc);
+  --scene-stand: var(--raw-size-scene-stand);
+  --scene-touch: var(--raw-size-scene-touch);
+  --scene-burst: var(--raw-size-scene-burst);
+  --scene-gaze: var(--raw-size-scene-gaze);
+  --scene-services: var(--raw-size-scene-services);
+  --carousel-arrow: var(--raw-size-carousel-arrow);
+  --carousel-gap: var(--raw-size-carousel-gap);
+  --carousel-dot: var(--raw-size-carousel-dot);
+  --carousel-dot-h: var(--raw-size-carousel-dot-h);
+  --carousel-dot-hit: var(--raw-size-carousel-dot-hit);
+  --carousel-dot-gap: var(--raw-size-carousel-dot-gap);
+  --carousel-dots-under: var(--raw-size-carousel-dots-under);
+  --carousel-dot-pad: var(--raw-size-carousel-dot-pad);
+
+  /* the hero's interface */
+  --hud: var(--raw-color-plate-panel);
+  --header-up: var(--raw-size-header-up);
+  --header-blur: var(--raw-size-header-blur);
+  --header-shade: var(--raw-color-header-shade);
+  --header-shade-light: var(--raw-color-header-shade-light);
+  --signal: var(--raw-color-plate-bar);
+  --hud-line: var(--raw-color-hud-line);
+  --hud-edge: var(--raw-color-hud-edge);
+  --hud-pad: var(--raw-size-hud-pad);
+  --hero-cta-in: var(--raw-size-hero-cta-in);
+  --hud-header: var(--raw-size-hud-header);
+  --hud-inset: var(--raw-size-hud-inset);
+  --hud-foot: var(--raw-size-hud-foot);
+  --hud-bar: var(--raw-size-hud-bar);
+  --hud-stack: var(--raw-size-hud-stack);
+  --logo: var(--raw-size-logo);
+  --label: var(--raw-size-label);
+  --label-tracking: var(--raw-tracking-label);
+  --lead: var(--raw-size-lead);
+  --lead-leading: var(--raw-leading-lead);
+  --lead-width: var(--raw-size-lead-width);
+  --diamond: var(--raw-size-diamond);
+  --button-height: var(--raw-size-button);
+  --button-x: var(--raw-size-button-x);
+  --button-text: var(--raw-size-button-text);
+  --button-cut: var(--raw-size-button-cut);
+  --button-face: var(--raw-color-button-face);
+  --z-preloader: var(--raw-z-preloader);
+  --scroll-mark: var(--raw-size-scroll-mark);
+  --scroll-mark-hit: var(--raw-size-scroll-mark-hit);
+  --scroll-mark-length: var(--raw-size-scroll-mark-length);
+  --scroll-mark-inset: var(--raw-size-scroll-mark-inset);
+  --z-scroll-mark: var(--raw-z-scroll-mark);
+  --z-header: var(--raw-z-header);
+  --button-hatch: var(--raw-image-hatch);
+  --corner: var(--raw-size-corner);
+  --corner-landed: var(--raw-size-corner-landed);
+  --corner-line: var(--raw-size-corner-line);
+  --corner-line-landed: var(--raw-size-corner-line-landed);
+  --corner-out: var(--raw-size-corner-out);
+  --corner-shift: var(--raw-size-corner-shift);
+  --menu-surface: var(--raw-color-menu);
+  --menu-foreground: var(--raw-color-plate-panel);
+  --menu-text: var(--raw-size-menu);
+  --menu-mark: var(--raw-size-menu-mark);
+
+  /* the contact block */
+  --contact-min: var(--raw-size-contact-min);
+  --contact-drop: var(--raw-size-contact-drop);
+  --contact-air: var(--raw-size-contact-air);
+  /* the contact's and the footer's sides stand on the header's: their words in line with the logo */
+  --contact-side: var(--raw-size-hud-pad);
+  --contact-foot: var(--raw-size-contact-foot);
+  --contact-column: var(--raw-size-contact-column);
+  --contact-stack: var(--raw-size-contact-stack);
+  --contact-field: var(--raw-size-contact-field);
+  --contact-row: var(--raw-size-contact-row);
+  --contact-title: var(--raw-size-contact-title);
+  --contact-sent: var(--raw-size-contact-sent);
+  --contact-link: var(--raw-size-contact-link);
+  --contact-note: var(--raw-size-contact-note);
+  --paper: var(--raw-color-plate-panel);
+  --footer-min: var(--raw-size-footer-min);
+  --footer-edge: var(--raw-size-footer-edge);
+  --footer-slant: var(--raw-size-footer-slant);
+  --footer-pad: var(--raw-size-hud-pad);
+  --footer-air: var(--raw-size-footer-air);
+  --footer-foot: var(--raw-size-footer-foot);
+  --footer-title: var(--raw-size-footer-title);
+  --footer-title-top: var(--raw-size-footer-title-top);
+  --footer-nav: var(--raw-size-footer-nav);
+  --footer-link: var(--raw-size-footer-link);
+  --footer-legal: var(--raw-size-footer-legal);
+  --footer-gap: var(--raw-size-footer-gap);
+  --footer-word-gap: var(--raw-size-footer-word-gap);
+  --footer-head: var(--raw-size-footer-head);
+  --footer-head-at: var(--raw-size-footer-head-at);
+  --footer-light: var(--raw-color-footer-light);
+  --footer-shadow: var(--raw-shadow-footer-hands);
+  --paper-ink: var(--raw-color-ink-950);
+  --paper-strong: var(--raw-color-paper-strong);
+  --paper-quiet: var(--raw-color-paper-quiet);
+  --paper-line: var(--raw-color-paper-line);
+  --paper-warn: var(--raw-color-paper-warn);
+
+  /* Consent UI (cookie banner + preferences modal) — its own roles so it can be
+     dressed in the project's brand without touching the page theme. Re-point
+     these at the project's tokens when the site gets its palette — see
+     obsidian/frontend/components/common.md → "Brand the consent UI". */
+  --consent-surface: var(--background);
+  --consent-text: var(--foreground);
+  --consent-action: var(--foreground);
+  --consent-action-text: var(--background);
+  --consent-radius: var(--raw-radius-md);
+  --consent-radius-control: var(--raw-radius-sm);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--raw-color-ink-950);
+    --foreground: var(--raw-color-neutral-100);
+    --menu-surface: var(--raw-color-menu);
+    --menu-foreground: var(--raw-color-plate-panel);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   THEME BINDINGS — map semantic tokens into Tailwind namespaces.
+   Every entry is exactly `--<tw-namespace>-<role>: var(--<role>)`.
+   `inline` is required: it inlines the var() into each utility, so the
+   dark-mode overrides on the Tier 2 tokens above cascade. Binding a literal
+   here instead would freeze the value and break theming.
+
+   Only these namespaces generate utilities (verified against tailwindcss
+   v4.3.3): --color-* --spacing-* --radius-* --leading-* --tracking-* --text-*
+   --font-* --ease-* --breakpoint-* --container-* --shadow-* --blur-* --animate-*
+   NOTE: there is NO --duration-* namespace in v4 — `duration-fast` compiles to
+   nothing. Durations stay Tier 2 only and are used as duration-[var(--duration-fast)].
+   --------------------------------------------------------------------------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --spacing-shot-gap: var(--shot-gap);
+  --spacing-tower-gap: var(--tower-gap);
+  --spacing-lift-gap: var(--lift-gap);
+  --spacing-hall-gap: var(--hall-gap);
+  --spacing-hall-drop: var(--hall-drop);
+  --spacing-hall-drop-tall: var(--hall-drop-tall);
+  --spacing-panel-gap: var(--panel-gap);
+  --spacing-eyes-gap: var(--eyes-gap);
+  --spacing-touch-gap: var(--touch-gap);
+  --spacing-core-gap: var(--core-gap);
+  --spacing-carousel-dot: var(--carousel-dot);
+  --spacing-carousel-dot-h: var(--carousel-dot-h);
+  --spacing-carousel-dot-hit: var(--carousel-dot-hit);
+  --spacing-carousel-dot-gap: var(--carousel-dot-gap);
+  --spacing-carousel-dot-pad: var(--carousel-dot-pad);
+  --spacing-card: var(--card-height);
+  --spacing-hero: var(--hero);
+  --spacing-hero-gap: var(--hero-gap);
+  --spacing-tower: var(--tower);
+  --spacing-badge: var(--badge);
+  --text-badge: var(--badge-text);
+  --leading-badge: var(--badge-leading);
+  --spacing-plate-x: var(--plate-x);
+  --spacing-plate-y: var(--plate-y);
+  --spacing-plate-drop: var(--plate-drop);
+  --spacing-plate-mark-out: var(--plate-mark-out);
+  --spacing-plate-aside: var(--plate-aside);
+  --text-hero: var(--hero-title);
+  --text-hero--line-height: var(--hero-title-leading);
+  --text-hero-kicker: var(--hero-kicker);
+  --text-plate: var(--plate-text);
+  --text-plate--line-height: var(--plate-leading);
+  --spacing-scene-stand: var(--scene-stand);
+  --spacing-scene-touch: var(--scene-touch);
+  --spacing-scene-burst: var(--scene-burst);
+  --spacing-scene-gaze: var(--scene-gaze);
+  --spacing-gaze-pull: var(--gaze-pull);
+  --spacing-scene-services: var(--scene-services);
+  --color-hud: var(--hud);
+  --color-signal: var(--signal);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-line: var(--paper-line);
+  --color-hud-line: var(--hud-line);
+  --color-menu-surface: var(--menu-surface);
+  --color-menu-foreground: var(--menu-foreground);
+  --spacing-hud-pad: var(--hud-pad);
+  --spacing-hero-cta-in: var(--hero-cta-in);
+  --spacing-hud-header: var(--hud-header);
+  --spacing-hud-foot: var(--hud-foot);
+  --spacing-hud-bar: var(--hud-bar);
+  --spacing-hud-stack: var(--hud-stack);
+  --spacing-logo: var(--logo);
+  --spacing-diamond: var(--diamond);
+  --spacing-button: var(--button-height);
+  --spacing-button-x: var(--button-x);
+  --container-lead: var(--lead-width);
+  --text-label: var(--label);
+  --text-label--letter-spacing: var(--label-tracking);
+  --text-lead: var(--lead);
+  --text-lead--line-height: var(--lead-leading);
+  --text-menu: var(--menu-text);
+  --text-menu--letter-spacing: var(--label-tracking);
+  --text-menu-mark: var(--menu-mark);
+  --text-button: var(--button-text);
+  --text-button--letter-spacing: var(--label-tracking);
+  --color-consent-surface: var(--consent-surface);
+  --color-consent-text: var(--consent-text);
+  --color-consent-action: var(--consent-action);
+  --color-consent-action-text: var(--consent-action-text);
+  --radius-consent: var(--consent-radius);
+  --radius-consent-control: var(--consent-radius-control);
+  --font-sans: var(--font-onest);
+  --font-display: var(--font-nocturne-display);
+  --font-caption: var(--font-nocturne-caption);
+  --font-ui: var(--font-nocturne-ui);
+
+  /* Leading floor for clipped TextEngine reveals — see
+     obsidian/frontend/text-engine.md → "Alignment & line-height". */
+  --leading-display: 1.1;
+
+  --ease-entrance: cubic-bezier(0.2, 0, 0, 1);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* `safe center`: a page taller than the viewport starts at the top instead of
+     being centred past the scroll origin (a long page — a privacy policy — lost
+     its back link and title above the top edge with plain `center`). One-screen
+     pages and the 404 stay centred. */
+  justify-content: safe center;
+  height: 100vh;
+  /* 100%, not 100vw: on Windows 100vw includes the vertical scrollbar and the
+     page scrolled sideways by its width */
+  width: 100%;
+}
+
+/* Nocturne: with a mouse the scrollbar is the scroll mark (scroll-mark.tsx); touch keeps the system's own,
+   which shows only while scrolling */
+@media (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* The mark: a slim blade of two yellow facets (the site's arrow and crystals), lit and in shade, edged in ink
+   so it holds on the paper too; no track. Quiet until the pointer comes to it or it is dragged. It is caught
+   by a wider band than it shows. */
+.scroll-mark {
+  position: fixed;
+  top: var(--scroll-mark-inset);
+  right: 0;
+  bottom: var(--scroll-mark-inset);
+  z-index: var(--z-scroll-mark);
+  width: var(--scroll-mark-hit);
+  pointer-events: none;
+}
+.scroll-mark-thumb {
+  position: absolute;
+  top: 0;
+  right: var(--scroll-mark-inset);
+  display: block;
+  width: var(--scroll-mark);
+  height: var(--scroll-mark-length);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.scroll-mark-thumb::before {
+  /* (the band it is caught by) */
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--scroll-mark-inset) * -1) 0 calc((var(--scroll-mark-hit) - var(--scroll-mark-inset) - var(--scroll-mark)) * -1);
+}
+.scroll-mark-thumb[data-drag] {
+  cursor: grabbing;
+}
+@media (pointer: coarse) {
+  .scroll-mark {
+    display: none;
+  }
+}
+
+/* The smooth-scroll wrappers span the page, so full-bleed sections (the
+   Nocturne shots) are as wide as the viewport, not as their content. */
+.scroll-layout,
+.scroll-layout-content {
+  width: 100%;
+}
+
+@layer base {
+  /* Adaptive scaling grid — scales the root font-size with the viewport so a
+     rem-based layout stays proportional. Each breakpoint divides FONT_BASE
+     (16px) by the design base width its range was laid out at:
+       font-size: 16 * 100 / baseWidth  (vw)
+     Above 1920px it stays at 16px: Nocturne holds every size at 1920's beyond it (AdaptiveGrid unmounted).
+     Keep in sync with src/components/common/grid/grid.config.ts. */
+  html {
+    font-size: 16px;
+  }
+
+  @media (max-width: 1920px) {
+    html {
+      font-size: 0.833333vw; /* 16 * 100 / 1920 */
+    }
+  }
+
+  @media (max-width: 1440px) {
+    html {
+      font-size: 1.111111vw; /* 16 * 100 / 1440 */
+    }
+  }
+
+  @media (max-width: 1024px) {
+    html {
+      font-size: 1.5625vw; /* 16 * 100 / 1024 */
+    }
+  }
+
+  @media (max-width: 640px) {
+    html {
+      font-size: 4.444444vw; /* 16 * 100 / 360 */
+    }
+  }
+
+  /* an upright tablet takes the phone's layout, its type a step larger than a phone's (at 1.5625vw a 768px
+     tablet read 12px words — under a phone's 17px) */
+  @media (min-width: 641px) and (max-width: 1100px) and (orientation: portrait) {
+    html {
+      font-size: clamp(19px, 2.4vw, 23px);
+    }
+  }
+}
+
+@layer utilities {
+}
+
+@layer components {
+  /* Nocturne: the comic text plate as a HUD panel (story-plate.tsx), after the reference the user gave:
+     a thin white edge cut at its top right and bottom left, its top and bottom edges stepped; the edge
+     thickens into a yellow bar right of the top step and left of the bottom step; inside, a black gap,
+     then a paper-white panel (the solid backing under the words, which are black); a faint echo of the edge under its
+     bottom left. Layers behind the words (spans); the shape stops --plate-echo above the plate's bottom,
+     the echo is drawn in that strip — so the reveal's clip-path (the plate's box) keeps it all. */
+  .plate-hud {
+    position: relative;
+    isolation: isolate;
+    color: var(--background);
+    padding-block: var(--plate-y) calc(var(--plate-y) + var(--plate-echo));
+    --plate-shape: polygon(
+      0 0,
+      14% 0,
+      calc(14% + var(--plate-step)) var(--plate-step),
+      calc(100% - var(--plate-cut)) var(--plate-step),
+      100% calc(var(--plate-step) + var(--plate-cut)),
+      100% 100%,
+      calc(55% + var(--plate-step)) 100%,
+      55% calc(100% - var(--plate-step)),
+      var(--plate-cut-low) calc(100% - var(--plate-step)),
+      0 calc(100% - var(--plate-step) - var(--plate-cut-low))
+    );
+  }
+  .plate-hud-layer {
+    position: absolute;
+    inset: 0 0 var(--plate-echo) 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .plate-hud-edge {
+    background: var(--foreground);
+    clip-path: var(--plate-shape);
+  }
+  .plate-hud-fill {
+    inset: var(--plate-edge) var(--plate-edge) calc(var(--plate-echo) + var(--plate-edge));
+    background: var(--background);
+    clip-path: var(--plate-shape);
+  }
+  .plate-hud-panel {
+    inset: calc(var(--plate-edge) + var(--plate-gap)) calc(var(--plate-edge) + var(--plate-gap))
+      calc(var(--plate-echo) + var(--plate-edge) + var(--plate-gap));
+    background: var(--plate-panel);
+    clip-path: var(--plate-shape);
+  }
+  .plate-hud-bar-top {
+    background: var(--plate-bar-color);
+    clip-path: polygon(
+      calc(14% + var(--plate-step) - var(--plate-bar) + 2 * var(--plate-edge)) calc(var(--plate-step) + var(--plate-edge) - var(--plate-bar)),
+      84% calc(var(--plate-step) + var(--plate-edge) - var(--plate-bar)),
+      calc(84% + var(--plate-bar)) calc(var(--plate-step) + var(--plate-edge)),
+      calc(14% + var(--plate-step) + var(--plate-edge)) calc(var(--plate-step) + var(--plate-edge))
+    );
+  }
+  .plate-hud-bar-bottom {
+    background: var(--plate-bar-color);
+    clip-path: polygon(
+      13% calc(100% - var(--plate-step) - var(--plate-edge)),
+      calc(55% - var(--plate-edge)) calc(100% - var(--plate-step) - var(--plate-edge)),
+      calc(55% - 2 * var(--plate-edge) + var(--plate-bar)) calc(100% - var(--plate-step) - var(--plate-edge) + var(--plate-bar)),
+      13% calc(100% - var(--plate-step) - var(--plate-edge) + var(--plate-bar))
+    );
+  }
+  /* Nocturne: the round "press & hold" badge in the plates' style (index.tsx): a paper-white disc with
+     black words, a black gap, a thin white edge; the edge thickens into two yellow arcs (top right,
+     bottom left — where the plates' bars sit). */
+  /* The services carousel (services-block.tsx): a band over the cards the canvas places each frame (its
+     top and height; --carousel-span between the side cards' outer edges) — dragged to turn the ring, the
+     arrows outside the side cards. */
+  .carousel {
+    visibility: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .carousel[data-placed="true"] {
+    visibility: visible;
+  }
+  .carousel:active {
+    cursor: grabbing;
+  }
+  /* (a square `.hud-button`: hud-arrow.tsx; its brackets land short, or they closed into a box) */
+  .carousel-arrow {
+    --corner-landed: var(--corner);
+    position: absolute;
+    top: 50%;
+    width: var(--carousel-arrow);
+    height: var(--carousel-arrow);
+    translate: 0 -50%;
+  }
+  .carousel-arrow-prev {
+    /* (never off the screen: on a phone the side cards reach past its edges, and an arrow out there
+       stretched the whole page) */
+    left: max(var(--plate-step), calc(50% - var(--carousel-span, 0px) / 2 - var(--carousel-gap) - var(--carousel-arrow)));
+  }
+  .carousel-arrow-next {
+    left: min(calc(100% - var(--plate-step) - var(--carousel-arrow)), calc(50% + var(--carousel-span, 0px) / 2 + var(--carousel-gap)));
+  }
+  /* its pagination (a phone, a tablet: no arrows there): under the front card, centred, on a dark strip cut
+     like the plates (the top right and the bottom left corner — the floor under it is pale); each mark a bar
+     cut the same way */
+  .carousel-dots {
+    clip-path: polygon(0 0, calc(100% - var(--carousel-dot-pad)) 0, 100% var(--carousel-dot-pad), 100% 100%, var(--carousel-dot-pad) 100%, 0 calc(100% - var(--carousel-dot-pad)));
+    position: absolute;
+    top: calc(100% + var(--carousel-dots-under));
+    left: 50%;
+    display: none;
+    translate: -50% 0;
+  }
+  .carousel-dot {
+    clip-path: polygon(0 0, calc(100% - var(--carousel-dot-h)) 0, 100% 100%, var(--carousel-dot-h) 100%);
+  }
+  /* (the arrows hide on a coarse pointer with `pointer-coarse:hidden` on them: their `grid` utility outranks this layer) */
+  @media (pointer: coarse) {
+    .carousel-dots {
+      display: flex;
+    }
+  }
+  .badge-hud {
+    position: relative;
+    isolation: isolate;
+    border-radius: 50%;
+    color: var(--background);
+  }
+  .badge-hud::before,
+  .badge-hud::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+  }
+  .badge-hud::before {
+    background: radial-gradient(
+      circle closest-side,
+      var(--plate-panel) calc(100% - var(--plate-edge) - var(--badge-gap)),
+      var(--background) calc(100% - var(--plate-edge) - var(--badge-gap)) calc(100% - var(--plate-edge)),
+      var(--foreground) calc(100% - var(--plate-edge)) 100%,
+      transparent 100%
+    );
+  }
+  .badge-hud::after {
+    background: conic-gradient(
+      transparent 0deg 18deg,
+      var(--plate-bar-color) 18deg 78deg,
+      transparent 78deg 198deg,
+      var(--plate-bar-color) 198deg 258deg,
+      transparent 258deg
+    );
+    mask: radial-gradient(circle closest-side, transparent calc(100% - var(--badge-arc)), #000 calc(100% - var(--badge-arc)) 100%, transparent 100%);
+  }
+  /* Nocturne: the hero's interface (components/ui/hud-*.tsx) — the corner brackets round a link (hidden
+     until hover / focus) and round the button (always there; on hover they land on its corners), and the
+     button's chamfered cell. Their transitions are utilities in the components. */
+  .hud-corner {
+    --line: var(--corner-line);
+    --dx: var(--corner-shift);
+    --dy: var(--corner-shift);
+    position: absolute;
+    width: var(--corner);
+    height: var(--corner);
+    border: 0 solid currentColor;
+    pointer-events: none;
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+  }
+  .hud-corner-tl {
+    --dx: calc(-1 * var(--corner-shift));
+    --dy: calc(-1 * var(--corner-shift));
+    top: 0;
+    left: 0;
+    border-width: var(--line) 0 0 var(--line);
+  }
+  .hud-corner-tr {
+    --dy: calc(-1 * var(--corner-shift));
+    top: 0;
+    right: 0;
+    border-width: var(--line) var(--line) 0 0;
+  }
+  .hud-corner-bl {
+    --dx: calc(-1 * var(--corner-shift));
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 var(--line) var(--line);
+  }
+  .hud-corner-br {
+    right: 0;
+    bottom: 0;
+    border-width: 0 var(--line) var(--line) 0;
+  }
+  .hud-link:hover .hud-corner,
+  .hud-link:focus-visible .hud-corner {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .hud-button {
+    --corner-shift: var(--corner-out);
+    pointer-events: auto;
+    --cell: polygon(
+      var(--button-cut) 0,
+      calc(100% - var(--button-cut)) 0,
+      100% var(--button-cut),
+      100% calc(100% - var(--button-cut)),
+      calc(100% - var(--button-cut)) 100%,
+      var(--button-cut) 100%,
+      0 calc(100% - var(--button-cut)),
+      0 var(--button-cut)
+    );
+  }
+  .hud-button-edge,
+  .hud-button-face {
+    position: absolute;
+    inset: 0;
+    clip-path: var(--cell);
+    background: var(--hud-edge);
+  }
+  .hud-button-face {
+    inset: 1px;
+    background: var(--button-hatch), var(--button-face);
+  }
+  .hud-button .hud-corner {
+    opacity: 1;
+  }
+  /* (the carousel's arrows only with a mouse: on a phone or a tablet a tap left them lit, yellow, as if
+     hovered or focused, until the next tap elsewhere) */
+  .hud-button:not(.carousel-arrow):hover .hud-button-edge,
+  .hud-button:not(.carousel-arrow):focus-visible .hud-button-edge {
+    background: var(--signal);
+  }
+  .hud-button:not(.carousel-arrow):hover .hud-corner,
+  .hud-button:not(.carousel-arrow):focus-visible .hud-corner {
+    --line: var(--corner-line-landed);
+    width: var(--corner-landed);
+    height: var(--corner-landed);
+    translate: 0 0;
+  }
+  /* the carousel's arrows: a paper-white cell (like the plates), its edge a shade darker; with a mouse its
+     edge turns yellow on hover and focus */
+  .carousel-arrow .hud-button-face {
+    background: var(--paper);
+  }
+  .carousel-arrow .hud-button-edge {
+    background: var(--paper-line);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .carousel-arrow:is(:hover, :focus-visible) .hud-button-edge {
+      background: var(--signal);
+    }
+  }
+  /* on a paper-white ground (the contact form): at rest the whole cell is one black, its brackets black too;
+     on hover and focus it turns over — a yellow cell, its edge, brackets and word in ink, the brackets landing
+     on the corners. (Rejected: the hero's yellow edge and brackets on the paper — the paper showed in the cut
+     corners; the word alone turning yellow.) */
+  .hud-button-paper .hud-button-edge {
+    background: var(--button-face);
+  }
+  .hud-button-paper .hud-corner {
+    color: var(--paper-ink);
+  }
+  /* (as specific as the yellow edge's own rule above, `:not(.carousel-arrow)` and all — weaker, it lost to it and
+     the edge stayed yellow on the yellow cell: no ink edge at all) */
+  .hud-button.hud-button-paper:not(.carousel-arrow):is(:hover, :focus-visible) .hud-button-edge {
+    background: var(--paper-ink);
+  }
+  .hud-button-paper:is(:hover, :focus-visible) .hud-button-face {
+    background: var(--signal);
+  }
+  /* The site's header (site-header.tsx): fixed on every screen. From the first scroll its row goes up with the
+     page by `--header-up` and stops there (`--lift` 0 → 1, set from the scroll), and under it a band fades in
+     (`--shade` 0 → 1): a progressive blur, `--header-blur` at the top down to none at its foot (four layers,
+     each blurred more and masked off higher), with a shade that fades the same way. Wherever the paper lies
+     under a side (`data-light` on the logo or the links: the form, the footer's sheet) that side turns to ink
+     and the band's half under it to a paper shade. Only its links and buttons take the pointer: the scenes
+     under the band stay draggable. */
+  .site-header {
+    --header-top: max(calc(var(--hud-header) - var(--header-up)), var(--hud-inset));
+    --lift: 0;
+    --shade: 0;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    pointer-events: none;
+  }
+  .site-header :is(a, button) {
+    pointer-events: auto;
+  }
+  .site-header-band {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(2 * (var(--header-top) + var(--hud-bar)));
+  }
+  .site-header-band > span {
+    position: absolute;
+    inset: 0;
+    opacity: var(--shade);
+  }
+  .site-header-blur {
+    --cut: 100%;
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+    -webkit-mask-image: linear-gradient(to bottom, black calc(var(--cut) * 0.4), transparent var(--cut));
+    mask-image: linear-gradient(to bottom, black calc(var(--cut) * 0.4), transparent var(--cut));
+  }
+  .site-header-blur:nth-child(1) {
+    --blur: calc(var(--header-blur) / 8);
+  }
+  .site-header-blur:nth-child(2) {
+    --blur: calc(var(--header-blur) / 4);
+    --cut: 80%;
+  }
+  .site-header-blur:nth-child(3) {
+    --blur: calc(var(--header-blur) / 2);
+    --cut: 60%;
+  }
+  .site-header-blur:nth-child(4) {
+    --blur: var(--header-blur);
+    --cut: 40%;
+  }
+  /* Phones: the same progressive band from two layers instead of four (owner, optimization pass 1 — the four
+     backdrop blurs over the moving canvas cost ~1.2 % of the frames on a 4× slower phone). The first carries
+     the soft half down to the foot, the last the strong top, as layers 2–3 did between them. */
+  @media (width < 48rem) {
+    .site-header-blur:nth-child(1) {
+      --blur: calc(var(--header-blur) / 4);
+      --cut: 100%;
+    }
+    .site-header-blur:nth-child(2),
+    .site-header-blur:nth-child(3) {
+      display: none;
+    }
+    .site-header-blur:nth-child(4) {
+      --cut: 55%;
+    }
+  }
+  .site-header-tint {
+    --start: var(--header-shade);
+    --end: var(--header-shade);
+    background: linear-gradient(to right, var(--start) 30%, var(--end) 70%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+    mask-image: linear-gradient(to bottom, black, transparent);
+  }
+  /* (each half of the band takes the tone under its own side: the paper's edge crosses it on a slant) */
+  .site-header[data-light-start] .site-header-tint {
+    --start: var(--header-shade-light);
+  }
+  .site-header[data-light-end] .site-header-tint {
+    --end: var(--header-shade-light);
+  }
+  .site-header-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--hud-bar);
+    margin: var(--hud-header) var(--hud-pad) 0;
+    translate: 0 calc((var(--header-top) - var(--hud-header)) * var(--lift));
+  }
+  .site-header [data-light] {
+    --hud: var(--paper-ink);
+  }
+  /* Nocturne: the contact block (contact-block.tsx) — a comic page; `--open` 0 → 1 brings the paper in (a spring).
+     Every long edge runs along the same slant (`--contact-drop`): the picture's top too — it reaches that much
+     higher at the left, right under the services' bottom, cut along the same slant (nocturne.ts measures it
+     here). The picture has no frame, no paper and no gaps: the crystals stand on the page's black, its faint
+     strokes (GROUND_FRAG) run on from the services down to the form, which lies straight on them, and the
+     footer's dark follows right under the form. */
+  .contact {
+    position: relative;
+    padding: 0;
+    background: var(--background);
+    font-size: var(--contact-link);
+  }
+  .contact-page {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100svh;
+    min-height: var(--contact-min);
+  }
+  .contact-strip {
+    position: relative;
+    grid-area: 1 / 1;
+    min-height: 0;
+    margin-top: calc(var(--contact-drop) * -1);
+  }
+  .contact-strip {
+    clip-path: polygon(0 0, 100% var(--contact-drop), 100% 100%, 0 calc(100% - var(--contact-drop)));
+  }
+  .contact-scene {
+    position: absolute;
+    inset: 0;
+    background: var(--background);
+  }
+  .contact-paper {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    gap: var(--contact-stack) var(--contact-column);
+    margin-top: calc(var(--contact-drop) * -1);
+    padding: calc(var(--contact-drop) + var(--contact-air)) var(--contact-side) var(--contact-foot);
+    background: var(--paper);
+    color: var(--paper-ink);
+    clip-path: polygon(0 0, calc(116% * var(--open)) calc(var(--contact-drop) * 1.16 * var(--open)), calc(116% * var(--open) - 16%) 100%, 0 100%);
+  }
+  .contact-left {
+    display: grid;
+    align-content: space-between;
+    gap: var(--contact-stack);
+    margin-top: calc(var(--contact-drop) / -2); /* the title follows the slant: it starts higher than the form */
+  }
+  .contact-title {
+    font-size: var(--contact-title);
+    line-height: var(--hero-title-leading);
+    text-wrap: balance;
+  }
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.6em;
+    margin-inline: -0.6em; /* the words stand on the title's left edge, their brackets outside it */
+    font-style: normal;
+  }
+  .contact-link {
+    padding: 0.35em 0.6em;
+  }
+  .contact-right {
+    display: grid;
+  }
+  .contact-right > * {
+    grid-area: 1 / 1;
+  }
+  .contact-right > :first-child {
+    align-self: end;
+  }
+  .contact-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--contact-row) var(--contact-field);
+  }
+  .contact-wide {
+    grid-column: 1 / -1;
+  }
+  .contact-submit {
+    margin: var(--contact-row) var(--corner-out) var(--corner-out); /* its brackets end with the fields' lines */
+  }
+  .contact-field {
+    display: block;
+    min-width: 0;
+  }
+  .contact-field > span {
+    display: block;
+    font-size: var(--label);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--paper-strong);
+  }
+  .contact-input {
+    display: block;
+    width: 100%;
+    padding: 10px 0 11px;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--paper-ink), var(--paper-ink)) 0 100% / 0 2px no-repeat,
+      linear-gradient(var(--paper-line), var(--paper-line)) 0 100% / 100% 1px no-repeat;
+    color: var(--paper-ink);
+    caret-color: var(--paper-ink);
+    font-size: var(--lead);
+    line-height: var(--lead-leading);
+    outline: none;
+    resize: none;
+  }
+  textarea.contact-input {
+    field-sizing: content;
+    min-height: calc(47 * var(--raw-size-wide));
+    max-height: calc(125 * var(--raw-size-wide));
+    scrollbar-width: thin;
+  }
+  .contact-input::placeholder {
+    color: var(--paper-quiet);
+    opacity: 1;
+  }
+  .contact-input:focus {
+    background-size:
+      100% 2px,
+      100% 1px;
+  }
+  .contact-input:-webkit-autofill {
+    -webkit-text-fill-color: var(--paper-ink);
+    box-shadow: inset 0 0 0 100px var(--paper);
+  }
+  .contact-input[aria-invalid="true"] {
+    background: linear-gradient(var(--paper-warn), var(--paper-warn)) 0 100% / 100% 2px no-repeat;
+  }
+  .contact-note {
+    display: block;
+    min-height: calc(26 * var(--raw-size-wide));
+    padding: calc(6 * var(--raw-size-wide)) 0 calc(5 * var(--raw-size-wide));
+    font-size: var(--contact-note);
+    font-style: normal;
+    line-height: calc(15 * var(--raw-size-wide));
+    color: var(--paper-warn);
+  }
+  .contact-failed:empty {
+    display: none;
+  }
+  .contact-sent {
+    align-self: center;
+  }
+  .contact-sent-title {
+    font-size: var(--contact-sent);
+    line-height: 1.2;
+  }
+  .contact-sent-text {
+    max-width: 34ch;
+    margin: 14px 0 22px;
+    color: var(--paper-strong);
+    text-wrap: pretty;
+  }
+  .contact-again {
+    padding-block: 10px;
+    font-size: var(--label);
+    letter-spacing: var(--label-tracking);
+  }
+  @media (max-width: 1200px) {
+    .contact {
+      --contact-column: var(--raw-size-contact-column-narrow);
+      --contact-field: var(--raw-size-contact-field-narrow);
+      --contact-title: var(--raw-size-contact-title-narrow);
+    }
+    .contact-paper {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+  }
+  /* stacked: the picture, the title, the form, the links (the crystal's own layout turns at the same width, crystal.ts);
+     upright screens only — a phone held sideways keeps the side-by-side page (stacked, its crystals filled the screen) */
+  @media (max-width: 1100px) and (orientation: portrait) {
+    .contact {
+      --contact-drop: var(--raw-size-contact-drop-stacked);
+      --contact-air: var(--raw-size-contact-air-stacked);
+      --contact-title: var(--raw-size-contact-title-stacked);
+    }
+    .contact-page {
+      --tf: 0.72;
+      --bf: 0.56;
+      grid-template-rows: var(--raw-size-contact-scene-stacked) auto;
+      height: auto;
+      min-height: 0;
+    }
+    .contact-paper,
+    .contact-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .contact-left {
+      display: contents;
+    }
+    .contact-links {
+      order: 3;
+    }
+    .contact-sent {
+      align-self: start;
+    }
+  }
+  /* the robot form has no picture: the paper alone */
+  .contact[data-robot] {
+    --contact-drop: 0px;
+  }
+  .contact[data-robot] .contact-page {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  /* Nocturne: the footer (site-footer.tsx, scenes/footer) — a paper-white sheet he looks over. The sheet hides
+     what is behind its edge (the light, the title on its way up, his head); the sheet's own top is cut on
+     a slant that levels (`--tilt`, 1 → 0), and the light runs on behind it, so no black shows between them; the
+     hands lie over the edge. */
+  .footer {
+    --tilt: 1;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: max(100svh, var(--footer-min));
+    padding-top: var(--footer-edge);
+    background: var(--background);
+    font-size: var(--footer-link);
+    font-weight: 600;
+  }
+  .footer[data-level] {
+    --tilt: 0;
+  }
+  .footer-light {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--footer-edge) + var(--footer-slant));
+    color: var(--footer-light);
+  }
+  .footer-light canvas,
+  .footer-head canvas,
+  .footer-moon canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* (the light's two layers: the page's faint strokes, the halftone dots over them) */
+  .footer-light canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .footer-title {
+    position: absolute;
+    top: calc(var(--footer-edge) - 0.5em);
+    left: var(--footer-pad);
+    translate: 0 -100%;
+    font-size: var(--footer-title);
+    line-height: 1.08;
+    word-spacing: 0.1em;
+    color: var(--foreground);
+  }
+  .footer-title-line {
+    display: block;
+    white-space: nowrap;
+  }
+  .footer-head {
+    position: absolute;
+    top: var(--footer-edge);
+    left: var(--footer-head-at);
+    width: var(--footer-head);
+    aspect-ratio: 840 / 705;
+    translate: -50% calc(-65% + var(--down, 1) * 74%);
+    /* (cut a little below the edge: while the sheet is on the slant he would show in the corner it leaves) */
+    clip-path: inset(-50% -50% calc(35% + var(--down, 1) * 74% - 14px));
+    pointer-events: none;
+  }
+  .footer-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(max(100svh, var(--footer-min)) - var(--footer-edge));
+    padding: var(--footer-air) var(--footer-pad) var(--footer-foot);
+    background: var(--paper);
+    color: var(--paper-ink);
+    clip-path: polygon(0 0, 100% calc(var(--footer-slant) * var(--tilt)), 100% 101%, 0 101%);
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px 60px;
+  }
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--footer-gap);
+  }
+  .footer-nav {
+    font-size: var(--footer-nav);
+    line-height: 1.2;
+  }
+  .footer-contacts {
+    align-items: center;
+    font-style: normal;
+  }
+  .footer-link {
+    margin-inline: -9px; /* the words stand on the sheet's margins, their brackets outside them */
+    padding: 7px 9px;
+  }
+  .footer-word {
+    position: relative;
+    margin-block: var(--footer-word-gap);
+  }
+  .footer-moon {
+    position: absolute;
+    top: 51.6%;
+    left: 21.48%;
+    width: 18.49%;
+    aspect-ratio: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  /* the moon in the round has taken the flat one's place */
+  .footer-word:has([data-live]) .footer-flat-moon {
+    visibility: hidden;
+  }
+  .footer-legal {
+    align-items: center;
+    font-size: var(--footer-legal);
+  }
+  .footer-copyright {
+    font-size: inherit;
+  }
+  .footer-top {
+    margin-left: auto;
+  }
+  .footer-hands {
+    position: absolute;
+    top: var(--footer-edge);
+    left: var(--footer-head-at);
+    display: flex;
+    width: calc(var(--footer-head) * 1.786);
+    aspect-ratio: 1500 / 282;
+    translate: -50% calc(-64.47% + var(--dip, 0px));
+    filter: var(--footer-shadow);
+    pointer-events: none;
+  }
+  .footer-hands > span {
+    flex: 1;
+    background-size: 200% 1400%;
+  }
+  .footer-hands > span + span {
+    background-position-x: 100%;
+  }
+  .footer-reach {
+    position: absolute;
+    top: var(--footer-edge);
+    left: var(--footer-head-at);
+    width: calc(var(--footer-head) * 0.5);
+    aspect-ratio: 1;
+    translate: -50% -100%;
+  }
+  @media (min-width: 1101px) and (max-aspect-ratio: 1) {
+    .footer {
+      --footer-edge: var(--raw-size-footer-edge-tall);
+    }
+  }
+  @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+    .footer {
+      --footer-slant: var(--raw-size-footer-slant-stacked);
+      --footer-head: var(--raw-size-footer-head-stacked);
+      --footer-head-at: var(--raw-size-footer-head-at-stacked);
+    }
+    .footer-title {
+      top: var(--footer-title-top);
+      translate: none;
+      clip-path: inset(-20% -10% -4% -10%); /* far from the sheet here: its words rise from a line of their own */
+    }
+    .footer-links {
+      flex-direction: column;
+    }
+    .footer-contacts {
+      flex-direction: column;
+      align-items: start;
+    }
+    .footer-top {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 385px) {
+    .footer {
+      --footer-nav: var(--raw-size-footer-nav-small);
+      --footer-gap: var(--raw-size-footer-gap-small);
+    }
+  }
+  /* the hero's shade: the header and the foot stay legible on the city */
+  .hero-shade {
+    background:
+      linear-gradient(color-mix(in srgb, var(--background) 55%, transparent), transparent 24%),
+      linear-gradient(0deg, color-mix(in srgb, var(--background) 82%, transparent), transparent 36%);
+  }
+  .plate-hud-echo {
+    inset: 0;
+    z-index: -2;
+    background: color-mix(in srgb, var(--foreground) 32%, transparent);
+    --y: calc(100% - 2px);
+    --x: 6px;
+    clip-path: polygon(
+      var(--x) calc(var(--y) - var(--plate-cut-low)),
+      calc(var(--x) + var(--plate-cut-low)) var(--y),
+      80% var(--y),
+      calc(80% + 3px) calc(var(--y) - 3px),
+      calc(80% + 4.4px) calc(var(--y) - 3px),
+      calc(80% + 0.6px) calc(var(--y) + 1px),
+      calc(var(--x) + var(--plate-cut-low) - 0.4px) calc(var(--y) + 1px),
+      calc(var(--x) - 1px) calc(var(--y) - var(--plate-cut-low) + 0.4px)
+    );
+  }
+}
+
+/* The consent banner is server-rendered (it paints with the page — it is the
+   phone's LCP element). Hidden before paint for a visitor who already chose
+   (`Cookie/consent-flag.ts`) and on the robot form, which has no visitor to
+   ask. Outside any layer and selector list on purpose. */
+html[data-consent] [data-cookie-banner],
+html:has(meta[name="x-robot-view"]) [data-cookie-banner] {
+  display: none;
+}
+
+/* The entrance (src/scenes/entrance): the cover is server-rendered but only there under the flag script's
+   mark on <html> — wait: it covers the page; run: its picture alone does (it opens as the moon's disc);
+   fade: it goes by itself; end: over. The consent banner paints under the cover (the LCP), steps back while
+   the window opens and returns when the entrance is over. Outside any layer, as the consent rule above. */
+.preloader {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: var(--z-preloader);
+  overflow: hidden;
+  background: var(--background);
+}
+html[data-entrance="wait"] .preloader,
+html[data-entrance="run"] .preloader,
+html[data-entrance="fade"] .preloader {
+  display: block;
+}
+html[data-entrance="run"] .preloader {
+  background: none;
+}
+html[data-entrance="fade"] .preloader {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-slow) var(--ease-entrance);
+}
+html[data-entrance="run"] [data-cookie-banner] {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+html[data-entrance="end"] [data-cookie-banner] {
+  transition: opacity var(--duration-slow) var(--ease-entrance);
+}

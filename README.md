@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
 ![Bun](https://img.shields.io/badge/Bun-1.x-000000?logo=bun&logoColor=white)
-![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154)
+![React + Vite](https://img.shields.io/badge/React%20%2B%20Vite-19%20%2F%206-646CFF?logo=vite&logoColor=white)
 ![Robinhood Chain](https://img.shields.io/badge/Robinhood%20Chain-mainnet-ccff66)
 
 Rostivo is a proposed weekly fantasy league where players draft five real trader accounts from Lighter’s public perps venue on Robinhood Chain. Trader performance determines team scores. Optional Tap-in alerts can prefill a trade for the player’s own account; each order requires the player’s confirmation. This repository is an initial scaffold, not a live or audited product.
@@ -23,7 +23,8 @@ Rostivo is a proposed weekly fantasy league where players draft five real trader
 
 | Path | Responsibility |
 | --- | --- |
-| `src/` | TanStack Start frontend |
+| `src/` | Rostivo React frontend, landing page, dashboard, and local league interactions |
+| `public/` | Frontend media, fonts, model, and third-party notices |
 | `backend/` | Bun, Express, PostgreSQL API and migrations |
 | `contracts/` | Foundry contracts for Robinhood Chain mainnet |
 | `technical-docs/` | Product and implementation specifications |
@@ -47,10 +48,17 @@ bun run dev
 cd backend && bun run dev
 ```
 
-Run checks:
+Run frontend checks:
 
 ```sh
+bun run check
+bun run test
 bun run build
+```
+
+Run backend and contract checks:
+
+```sh
 cd backend && bun run check && bun test
 cd contracts && forge test
 ```
